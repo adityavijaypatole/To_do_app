@@ -31,3 +31,9 @@ console.log("Active project:", app.getActiveProject());
 todo1.toggleTask(todo1.tasks[0].id);
 todo1.toggleComplete();
 console.log("Updated todo:", todo1);
+
+const newTodo = app.createTodo("click","i love to read a lot","2026-12-26", "high");
+app.addTodoToProject(Academic.id, newTodo);
+console.log("Before toggle:", newTodo.completed);
+app.toggleTodo(Academic.id, newTodo.id);
+console.log("After toggle:", newTodo.completed);
