@@ -1,6 +1,7 @@
 import "./styles.css";
 import {ProjectManager} from "./projectManager.js";
 import {Todo} from "./todos.js";
+import {saveState, loadState} from "./storage.js";
 
 const app = new ProjectManager();
 
@@ -55,3 +56,20 @@ console.log("Hobbies after move (expect 1):", Hobbies.getTodos());
 app.deleteTodo(Academic.id, extraTodo.id);
 console.log("Academic after delete (expect 0):", Academic.getTodos());
 console.log("Hobbies unchanged (expect 1):", Hobbies.getTodos());
+
+const saved = saveState(app.getProjects(), app.activeProjectId);
+console.log("Saved to LocalStorage:", saved);
+
+// try understading the below code for local storage 
+
+const loaded = loadState();
+console.log("Loaded state:", loaded);
+
+const projectWithTodo = loaded?.projects.find((p) => p.getTodos().length > 0);
+if (projectWithTodo) {
+  const loadedTodo = projectWithTodo.getTodos()[0];
+  console.log("Is real Todo?", loadedTodo instanceof Todo);
+  console.log("Before toggle:", loadedTodo.completed);
+  loadedTodo.toggleComplete();
+  console.log("After toggle:", loadedTodo.completed);
+}
