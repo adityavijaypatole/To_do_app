@@ -76,7 +76,75 @@ class ProjectManager{
                 todo.toggleComplete();
                 return true;
         }
-        // for the updateTodo and Priority i dont feel that any usefull but i guess we should make a working projects then we can refine it so 
+        // the rest of delete and update option
+        deleteTodo(projectId,todoId){
+                const project = this.getProject(projectId);
+                if (!project) {
+                        console.warn(`Project not found :${projectId}`);
+                        return false;
+                }
+
+                project.removeTodo(todoId); 
+                return true;
+        }
+
+        updateTodo(projectId,todoId, updates = {}){
+                const project = this.getProject(projectId);
+                if (!project) {
+                        console.warn(`Project not found :${projectId}`);
+                        return false;
+                }
+
+                const todo = project.getTodo(todoId);
+                if (!todo){
+                        console.warn(`Todo not found : ${todoId}`);
+                        return false;
+                }
+
+                const allowedFields = ["title", "description", "dueDate", "priority"];
+                for (const field of allowedFields){
+                        if (updates[field] !== undefined){
+                                todo[field] = updates[field];
+                        }
+                }
+
+                return true;
+        }
+
+        moveTodo(oldProjectId, newProjectId, todoId){
+                const oldProject = this.getProject(oldProjectId);
+                if (!oldProject) {
+                        console.warn(`Project not found :${oldProjectId}`);
+                        return false;
+                }
+
+                const newProject = this.getProject(newProjectId);
+                if (!newProject) {
+                        console.warn(`Project not found :${newProjectId}`);
+                        return false;
+                }
+
+                const todo = oldProject.getTodo(todoId);
+                if (!todo){
+                        console.warn(`Todo not found : ${todoId}`);
+                        return false;
+                }
+                
+                if (oldProjectId === newProjectId) return true;
+                
+                oldProject.removeTodo(todoId);
+                newProject.addTodo(todo);
+
+                return true;
+        }
 }
 
 export {ProjectManager};
+
+/* in the above project this line is redundant i think we should use some basic function for that purpose 
+                const project = this.getProject(projectId);
+                if (!project) {
+                        console.warn(`Project not found :${projectId}`);
+                        return false;
+                }
+*/

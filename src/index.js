@@ -37,3 +37,21 @@ app.addTodoToProject(Academic.id, newTodo);
 console.log("Before toggle:", newTodo.completed);
 app.toggleTodo(Academic.id, newTodo.id);
 console.log("After toggle:", newTodo.completed);
+
+// new testing of delete adjust and move todos
+const extraTodo = app.createTodo("Extra task", "Keep me", "2026-12-27", "low");
+app.addTodoToProject(Academic.id, extraTodo);
+
+// 1. Update single field + clear another field
+app.updateTodo(Academic.id, newTodo.id, { priority: "low", description: "" });
+console.log("After update:", Academic.getTodo(newTodo.id));
+
+// 2. Move newTodo from Academic -> Hobbies (same ID preserved)
+app.moveTodo(Academic.id, Hobbies.id, newTodo.id);
+console.log("Academic after move (expect 1):", Academic.getTodos());
+console.log("Hobbies after move (expect 1):", Hobbies.getTodos());
+
+// 3. Delete extraTodo from Academic (should leave 0, and Hobbies still intact)
+app.deleteTodo(Academic.id, extraTodo.id);
+console.log("Academic after delete (expect 0):", Academic.getTodos());
+console.log("Hobbies unchanged (expect 1):", Hobbies.getTodos());
