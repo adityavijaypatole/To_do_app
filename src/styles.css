@@ -1,3 +1,32 @@
 * {
         background-color:rebeccapurple;
 }
+
+#project-list li {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#project-list li.active {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.todo-card {
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.todo-card.completed {
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.todo-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

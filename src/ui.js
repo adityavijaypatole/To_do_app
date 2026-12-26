@@ -4,8 +4,17 @@ function renderProject(app){
 
         for (const project of app.getProjects()){
                 const li = document.createElement("li");
-                li.textContent = project.title;
-                li.dataset.id = project.id;
+                li.dataset.id = project.id
+                const titleSpan = document.createElement("span");
+                titleSpan.textContent = project.title;
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.type = "button";
+                deleteBtn.textContent = "x";
+                deleteBtn.classList.add("delete-project-btn");
+
+                li.appendChild(titleSpan);
+                li.appendChild(deleteBtn);
 
                 if (project.id === app.activeProjectId) {
                         li.classList.add("active");
@@ -53,15 +62,29 @@ function renderTodos(app){
                 const description = document.createElement("p");
                 const dueDate = document.createElement("span");      // i dont know what to use here so 
                 const priority = document.createElement("span");    // should we use some select button here ?
-                const completed = document.createElement("span");      // toggle button i guess here .
                 const tasksList = document.createElement("ul");
                 const notes = document.createElement("p");
+
+                const completed = document.createElement("button");      // toggle button i guess here .
+                completed.type = "button";
+                completed.classList.add("toggle-todo-btn");
+                completed.textContent = todo.completed ? "Completed" : "Pending";
+
+                const deleteTodoBtn = document.createElement("button");
+                deleteTodoBtn.type = "button";
+                deleteTodoBtn.classList.add("delete-todo-btn");
+                deleteTodoBtn.textContent = "Delete";
+
+                const metaDiv = document.createElement("div");
+                metaDiv.classList.add("todo-meta");
+                metaDiv.appendChild(dueDate);
+                metaDiv.appendChild(priority);
+                metaDiv.appendChild(completed);
 
                 title.textContent = todo.title;
                 description.textContent = todo.description;
                 dueDate.textContent = todo.dueDate;
                 priority.textContent = todo.priority;
-                completed.textContent = todo.completed ? "completed" : "pending";
                 notes.textContent = todo.notes;
 
                 for (const task of todo.tasks) {
@@ -78,11 +101,10 @@ function renderTodos(app){
 
                 mainDiv.appendChild(title);
                 mainDiv.appendChild(description);
-                mainDiv.appendChild(dueDate);
-                mainDiv.appendChild(priority);
-                mainDiv.appendChild(completed);
+                mainDiv.appendChild(metaDiv);
                 mainDiv.appendChild(tasksList);
                 mainDiv.appendChild(notes);
+                mainDiv.appendChild(deleteTodoBtn);
 
                 todoList.appendChild(mainDiv);
         }
@@ -93,4 +115,44 @@ function renderApp(app) {
         renderTodos(app);
 }
 
-export {renderApp};
+function bindEvents(app) {
+        const projectList = document.querySelector("#project-list");
+
+        projectList.addEventListener("click",(event)=>{
+                const projectItem = event.target.closest("li");
+                if (!projectItem) return;
+
+                const projectId = projectItem.dataset.id;
+
+                if (event.target.closest(".delete-project-btn")){
+                        app.deleteProject(projectId);
+                        renderApp(app);
+                        return;
+                }
+
+                app.setActiveProject(projectId);
+                renderApp(app);
+        });
+
+        const todoList = document.querySelector("#todo-list");
+
+        todoList.addEventListener("click",(event)=>{
+                const todoCard = event.target.closest(".todo-card");
+                if (!todoCard) return ;
+
+                const todoId = todoCard.dataset.id;
+                const projectId = app.activeProjectId;
+
+                if (event.target.closest(".toggle-todo-btn")){
+                        app.toggleTodo(projectId,todoId);
+                        renderApp(app);
+                        return;
+                } else if (event.target.closest(".delete-todo-btn")){
+                        app.deleteTodo(projectId,todoId);
+                        renderApp(app);
+                        return;
+                }
+        });
+}
+
+export {renderApp, bindEvents};
