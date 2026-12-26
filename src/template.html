@@ -3,10 +3,28 @@
         <head>
                 <meta charset="utf-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <title>To Do App</title>
+                <title>Todo App</title>
         </head>
         <body>
-                <h1>Quality</h1>
+                <div class="app-layout">
+                        <div class="sidebar">
+                                <h1>Todo</h1>
+                                <div class="sidebar-header">
+                                        <button id="new-project-btn" type="button">+ New</button>
+                                </div>
+                                <ul id="project-list"></ul>
+                        </div>
 
+                        <div class="main">
+                                <div class="project-header">
+                                        <div>
+                                                <h3 id="active-project-title"></h3>
+                                                <p id = "active-project-description"></p>
+                                        </div> 
+                                        <button id="new-todo-btn" type="button">+ Add Todo</button>
+                                </div>
+                                <div id="todo-list"></div>
+                        </div>
+                </div>
         </body>
 </html>

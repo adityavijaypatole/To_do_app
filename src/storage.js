@@ -25,13 +25,11 @@ function saveState(projects, activeProjectId) {
 function loadState() {
         try {
                 const jsonString = localStorage.getItem(STORAGE_KEY);
-                console.log("1. raw string:", jsonString);
                 if (!jsonString){
                         return null;
                 }
 
                 const parsed = JSON.parse(jsonString);
-                console.log("2. parsed:", parsed);
                 if (!parsed || !Array.isArray(parsed.projects)){
                         return null;
                 }
