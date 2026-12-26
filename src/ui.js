@@ -75,6 +75,11 @@ function renderTodos(app){
                 deleteTodoBtn.classList.add("delete-todo-btn");
                 deleteTodoBtn.textContent = "Delete";
 
+                const editTodoBtn = document.createElement("button");
+                editTodoBtn.type = "button";
+                editTodoBtn.classList.add("edit-todo-btn");
+                editTodoBtn.textContent = "Edit";
+
                 const metaDiv = document.createElement("div");
                 metaDiv.classList.add("todo-meta");
                 metaDiv.appendChild(dueDate);
@@ -105,6 +110,7 @@ function renderTodos(app){
                 mainDiv.appendChild(tasksList);
                 mainDiv.appendChild(notes);
                 mainDiv.appendChild(deleteTodoBtn);
+                mainDiv.appendChild(editTodoBtn);
 
                 todoList.appendChild(mainDiv);
         }
@@ -135,6 +141,9 @@ function bindEvents(app) {
         });
 
         const todoList = document.querySelector("#todo-list");
+        const todoDialogHeading = document.querySelector("#todo-dialog-heading");
+        const todoSubmitBtn = document.querySelector("#todo-submit-btn");
+        let editingTodoId = null;
 
         todoList.addEventListener("click",(event)=>{
                 const todoCard = event.target.closest(".todo-card");
@@ -150,6 +159,22 @@ function bindEvents(app) {
                 } else if (event.target.closest(".delete-todo-btn")){
                         app.deleteTodo(projectId,todoId);
                         renderApp(app);
+                        return;
+                } else if (event.target.closest(".edit-todo-btn")){
+                        const project = app.getProject(projectId);
+                        const todo = project?.getTodo(todoId);
+                        if (!todo) return ;
+
+                        editingTodoId = todoId;
+                        todoDialogHeading.textContent = "Edit Todo";
+                        todoSubmitBtn.textContent = "Save changes";
+
+                        document.querySelector("#todo-title").value = todo.title;
+                        document.querySelector("#todo-description").value = todo.description;
+                        document.querySelector("#todo-due-date").value = todo.dueDate;
+                        document.querySelector("#todo-priority").value = todo.priority;
+
+                        todoDialog.showModal();
                         return;
                 }
         });
@@ -189,6 +214,9 @@ function bindEvents(app) {
         
         newTodoBtn.addEventListener("click",()=>{
                 if(!app.getProject(app.activeProjectId)) return ;
+                editingTodoId = null;
+                todoDialogHeading.textContent = "New Todo";
+                todoSubmitBtn.textContent = "Create Todo";
                 todoForm.reset();
                 todoDialog.showModal();
         });
@@ -204,13 +232,23 @@ function bindEvents(app) {
                 const description = document.querySelector("#todo-description").value.trim();
                 const dueDate = document.querySelector("#todo-due-date").value;
                 const priority = document.querySelector("#todo-priority").value;
+                const activeProjectId = app.activeProjectId;
+
                 if (!title) return;
 
-                const activeProjectId = app.activeProjectId;
-                const newTodo = app.createTodo(title,description,dueDate,priority);
-                app.addTodoToProject(activeProjectId,newTodo);
+                if (editingTodoId){
+                        app.updateTodo(activeProjectId, editingTodoId, {title, description, dueDate, priority});
+                }else {
+                        const newTodo = app.createTodo(title,description,dueDate,priority);
+                        app.addTodoToProject(activeProjectId,newTodo);
+                }
+
                 todoDialog.close();
                 renderApp(app);
+        });
+
+        todoDialog.addEventListener("close", ()=>{
+                editingTodoId = null;
         });
 }
 
