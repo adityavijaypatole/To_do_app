@@ -153,6 +153,65 @@ function bindEvents(app) {
                         return;
                 }
         });
+
+        const newProjectBtn = document.querySelector("#new-project-btn");
+        const projectDialog = document.querySelector("#project-dialog");
+        const projectForm = document.querySelector("#project-form");
+        const cancelProjectBtn = document.querySelector("#cancel-project-btn");
+
+        newProjectBtn.addEventListener("click", ()=>{
+                projectForm.reset();
+                projectDialog.showModal();      // for what ?
+        });
+
+        cancelProjectBtn.addEventListener("click", ()=>{
+                projectDialog.close();
+        });
+
+        projectForm.addEventListener("submit", (event)=>{
+                event.preventDefault();         // for what ?
+
+                const title = document.querySelector("#project-title").value.trim();
+                const description = document.querySelector("#project-description").value.trim();
+                if (!title) return;
+
+                const newProject = app.createProject(title, description);
+                app.setActiveProject(newProject.id);
+                projectDialog.close();
+                renderApp(app);
+        });
+
+        // below is my code for dialog of todo additon or something
+        const newTodoBtn = document.querySelector("#new-todo-btn");
+        const todoDialog = document.querySelector("#todo-dialog");
+        const todoForm = document.querySelector("#todo-form");
+        const cancelTodoBtn = document.querySelector("#cancel-todo-btn");
+        
+        newTodoBtn.addEventListener("click",()=>{
+                if(!app.getProject(app.activeProjectId)) return ;
+                todoForm.reset();
+                todoDialog.showModal();
+        });
+        
+        cancelTodoBtn.addEventListener("click",()=>{
+                todoDialog.close();
+        });
+
+        todoForm.addEventListener("submit",(event)=>{
+                event.preventDefault();
+
+                const title = document.querySelector("#todo-title").value.trim();
+                const description = document.querySelector("#todo-description").value.trim();
+                const dueDate = document.querySelector("#todo-due-date").value;
+                const priority = document.querySelector("#todo-priority").value;
+                if (!title) return;
+
+                const activeProjectId = app.activeProjectId;
+                const newTodo = app.createTodo(title,description,dueDate,priority);
+                app.addTodoToProject(activeProjectId,newTodo);
+                todoDialog.close();
+                renderApp(app);
+        });
 }
 
 export {renderApp, bindEvents};
