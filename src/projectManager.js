@@ -1,18 +1,32 @@
 import {Project} from "./project.js";
 import {Todo} from "./todos.js";
+import {saveState,loadState} from "./storage.js";
 
 class ProjectManager{
         constructor(){
-                this.projects = [];     //
-                this.activeProjectId = null;
+                const saved = loadState();
 
-                const defaultProject = this.createProject("General", "Default Project");
-                this.activeProjectId = defaultProject.id;
+                if (saved && saved.projects.length > 0){
+                        this.projects = saved.projects;
+                        this.activeProjectId = this.getProject(saved.activeProjectId) ? saved.activeProjectId : this.projects[0].id;
+                } else {
+                        this.projects = [];     //
+                        this.activeProjectId = null;
+
+                        const defaultProject = this.createProject("General", "Default Project");
+                        this.activeProjectId = defaultProject.id;
+                        this.save();
+                }
+        }
+
+        save(){
+                saveState(this.projects, this.activeProjectId);
         }
 
         createProject (title, description) {
                 const project = new Project(title, description);
                 this.projects.push(project);
+                this.save();
                 return project;
         }
 
@@ -22,6 +36,8 @@ class ProjectManager{
                 if (projectId === this.activeProjectId){
                         this.activeProjectId = this.projects[0]?.id?? null;             // try understanding this later.
                 }
+                
+                this.save();
         }
 
         getProject (projectId){
@@ -36,6 +52,7 @@ class ProjectManager{
                 if (this.getProject(projectId)){
                         this.activeProjectId = projectId;
                 }
+                this.save();
         }
 
         getActiveProject() {
@@ -57,6 +74,7 @@ class ProjectManager{
                         return false;
                 }
                 project.addTodo(todo);
+                this.save();
                 return true;
         }
 
@@ -74,6 +92,7 @@ class ProjectManager{
                 }
 
                 todo.toggleComplete();
+                this.save();
                 return true;
         }
         // the rest of delete and update option
@@ -85,6 +104,7 @@ class ProjectManager{
                 }
 
                 project.removeTodo(todoId); 
+                this.save();
                 return true;
         }
 
@@ -107,7 +127,7 @@ class ProjectManager{
                                 todo[field] = updates[field];
                         }
                 }
-
+                this.save();
                 return true;
         }
 
@@ -131,10 +151,10 @@ class ProjectManager{
                 }
                 
                 if (oldProjectId === newProjectId) return true;
-                
+
                 oldProject.removeTodo(todoId);
                 newProject.addTodo(todo);
-
+                this.save();
                 return true;
         }
 }
