@@ -90,6 +90,10 @@ function renderTodos(app){
                 dueDate.textContent = todo.dueDate;
                 priority.textContent = todo.priority;
 
+                dueDate.classList.add("due-date");
+                priority.classList.add("priority-badge", `priority-${todo.priority}`);
+                tasksList.classList.add("task-list");
+
                 for (const task of todo.tasks) {
                         const li = document.createElement("li");
                         li.dataset.taskId = task.id;
@@ -283,7 +287,7 @@ function bindEvents(app) {
                 const todoCard = notesInput.closest(".todo-card");
                 if (!todoCard) return ;
 
-                app.updateTodo(app.activeProjectId, todoCard.dataset.id, notesInput.value);
+                app.updateTodo(app.activeProjectId, todoCard.dataset.id, {notes: notesInput.value});
 
         });
 

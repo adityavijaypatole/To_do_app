@@ -121,7 +121,7 @@ class ProjectManager{
                         return false;
                 }
 
-                const allowedFields = ["title", "description", "dueDate", "priority"];
+                const allowedFields = ["title", "description", "dueDate", "priority", "notes"];
                 for (const field of allowedFields){
                         if (updates[field] !== undefined){
                                 todo[field] = updates[field];
