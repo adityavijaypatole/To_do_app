@@ -60,12 +60,11 @@ function renderTodos(app){
 
                 const title = document.createElement("h4");
                 const description = document.createElement("p");
-                const dueDate = document.createElement("span");      // i dont know what to use here so 
-                const priority = document.createElement("span");    // should we use some select button here ?
+                const dueDate = document.createElement("span");
+                const priority = document.createElement("span");
                 const tasksList = document.createElement("ul");
-                const notes = document.createElement("p");
 
-                const completed = document.createElement("button");      // toggle button i guess here .
+                const completed = document.createElement("button");
                 completed.type = "button";
                 completed.classList.add("toggle-todo-btn");
                 completed.textContent = todo.completed ? "Completed" : "Pending";
@@ -90,27 +89,80 @@ function renderTodos(app){
                 description.textContent = todo.description;
                 dueDate.textContent = todo.dueDate;
                 priority.textContent = todo.priority;
-                notes.textContent = todo.notes;
 
                 for (const task of todo.tasks) {
                         const li = document.createElement("li");
-                        li.textContent = task.text;
-                        li.dataset.id = task.id;
+                        li.dataset.taskId = task.id;
+                        if (task.done) li.classList.add("done");
 
-                        if (task.done) {
-                                li.classList.add("done");
-                        }
+                        const checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.classList.add("toggle-task-btn");
+                        checkbox.checked = Boolean(task.done);
 
+                        const taskText = document.createElement("span");
+                        taskText.textContent = task.text;
+
+                        const deleteTaskBtn = document.createElement("button");
+                        deleteTaskBtn.type = "button";
+                        deleteTaskBtn.classList.add("delete-task-btn");
+                        deleteTaskBtn.textContent = "X";
+
+                        li.appendChild(checkbox);
+                        li.appendChild(taskText);
+                        li.appendChild(deleteTaskBtn);
                         tasksList.appendChild(li);
                 }
+
+                const addTaskForm = document.createElement("form");
+                addTaskForm.classList.add("add-task-form");
+
+                const taskInput = document.createElement("input");
+                taskInput.type = "text";
+                taskInput.classList.add("task-input");
+                taskInput.placeholder = "Add subtask...";
+                taskInput.required = true;
+
+                const addTaskBtn = document.createElement("button");
+                addTaskBtn.type = "submit";
+                addTaskBtn.textContent = "+ Add";
+
+                addTaskForm.appendChild(taskInput);
+                addTaskForm.appendChild(addTaskBtn);
+
+                const notesInput = document.createElement("textarea");
+                notesInput.classList.add("todo-notes-input");
+                notesInput.placeholder = "Notes...";
+                notesInput.rows = 2;
+                notesInput.value = todo.notes;
+
+                const moveSelect = document.createElement("select");
+                moveSelect.classList.add("move-todo-select");
+                moveSelect.setAttribute("aria-label", "Move todo to project");
+
+                for (const project of app.getProjects()) {
+                        const option = document.createElement("option");
+                        option.value = project.id;
+                        option.textContent = project.title;
+                        if (project.id === app.activeProjectId) {
+                                option.selected = true;
+                        }
+                        moveSelect.appendChild(option);
+                }
+
+                const actionsDiv = document.createElement("div");
+                actionsDiv.classList.add("todo-actions");
+                actionsDiv.appendChild(moveSelect);
+                actionsDiv.appendChild(editTodoBtn);
+                actionsDiv.appendChild(deleteTodoBtn);
 
                 mainDiv.appendChild(title);
                 mainDiv.appendChild(description);
                 mainDiv.appendChild(metaDiv);
                 mainDiv.appendChild(tasksList);
-                mainDiv.appendChild(notes);
-                mainDiv.appendChild(deleteTodoBtn);
-                mainDiv.appendChild(editTodoBtn);
+                mainDiv.appendChild(addTaskForm);
+                mainDiv.appendChild(notesInput);
+                mainDiv.appendChild(actionsDiv);
 
                 todoList.appendChild(mainDiv);
         }
@@ -176,8 +228,65 @@ function bindEvents(app) {
 
                         todoDialog.showModal();
                         return;
+                } else if (event.target.closest(".toggle-task-btn")) {
+                        const taskItem = event.target.closest("li");
+                        if (!taskItem) return;
+
+                        app.toggleTaskInTodo(projectId, todoId, taskItem.dataset.taskId);
+                        renderApp(app);
+                        return;
+                } else if (event.target.closest(".delete-task-btn")) {
+                        const taskItem = event.target.closest("li");
+                        if (!taskItem) return;
+
+                        app.deleteTaskInTodo(projectId, todoId, taskItem.dataset.taskId);
+                        renderApp(app);
+                        return;
                 }
         });
+
+        todoList.addEventListener("submit", (event)=>{
+                const form = event.target.closest(".add-task-form");
+                if (!form) return;
+                event.preventDefault();
+
+                const todoCard = form.closest(".todo-card");
+                if (!todoCard) return;
+
+                const input = form.querySelector(".task-input");
+                const text = input.value.trim();
+                if(!text) return;
+
+                app.addTaskToTodo(app.activeProjectId, todoCard.dataset.id, text);
+                renderApp(app);
+        });    
+
+        todoList.addEventListener("change", (event)=>{
+                const select = event.target.closest(".move-todo-select");
+                if (!select) return;
+
+                const todoCard = select.closest(".todo-card");
+                if (!todoCard) return;
+
+                const oldProjectId = app.activeProjectId;
+                const newProjectId = select.value;
+                if(oldProjectId === newProjectId) return;
+
+                app.moveTodo(oldProjectId, newProjectId, todoCard.dataset.id);
+                renderApp(app);
+        });
+
+        todoList.addEventListener("input", (event)=>{
+                const notesInput = event.target.closest(".todo-notes-input");
+                if (!notesInput) return ;
+
+                const todoCard = notesInput.closest(".todo-card");
+                if (!todoCard) return ;
+
+                app.updateTodo(app.activeProjectId, todoCard.dataset.id, notesInput.value);
+
+        });
+
 
         const newProjectBtn = document.querySelector("#new-project-btn");
         const projectDialog = document.querySelector("#project-dialog");

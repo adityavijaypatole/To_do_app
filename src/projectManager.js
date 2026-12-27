@@ -157,6 +157,50 @@ class ProjectManager{
                 this.save();
                 return true;
         }
+
+        addTaskToTodo(projectId,todoId,taskName){
+                const project = this.getProject(projectId);
+                if (!project) {
+                        console.warn(`Project Not found :${projectId}`);
+                        return false;
+                }
+                const todo = project.getTodo(todoId);
+                if (!todo) {
+                        console.warn(`Project Not found :${todoId}`);
+                        return false;
+                }
+
+                const task = todo.addTask(taskName);
+                this.save();
+                return task;
+        }
+
+        toggleTaskInTodo(projectId, todoId, taskId){
+                const todo = this.getProject(projectId)?.getTodo(todoId);
+                if (!todo) return false;
+
+                todo.toggleTask(taskId);
+                this.save();
+                return true;
+        }
+
+        deleteTaskInTodo(projectId, todoId, taskId){
+                const todo = this.getProject(projectId)?.getTodo(todoId);
+                if (!todo) return false;
+
+                todo.removeTask(taskId);
+                this.save();
+                return true;
+        }
+
+        updateTaskInTodo(projectId, todoId, notes){
+                const todo = this.getProject(projectId)?.getTodo(todoId);
+                if (!todo) return false;
+
+                this.notes = notes;
+                this.save();
+                return true;
+        }
 }
 
 export {ProjectManager};
